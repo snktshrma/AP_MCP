@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ardupilot": {
+      "command": "/full/path/to/ap_mcp",
+      "args": ["--connection", "tcpout:127.0.0.1:5762"]
+    }
+  }
+}

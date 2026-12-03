@@ -1,0 +1,25 @@
+[package]
+name = "ap_mcp_core"
+description = "Vehicle state, backend trait and skill registry for the ArduPilot MCP server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# Exposes `FakeBackend` so other crates can test against it.
+test-util = []
+
+[dependencies]
+async-trait = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+
+[lints]
+workspace = true

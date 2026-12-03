@@ -1,0 +1,49 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/rmackay9/AP_MCP"
+
+# Every dependency is declared here once; crates opt in with `{ workspace = true }`.
+[workspace.dependencies]
+anyhow = "1"
+ap_mcp_core = { path = "crates/ap_mcp_core" }
+ap_mcp_mavlink = { path = "crates/ap_mcp_mavlink" }
+async-trait = "0.1"
+clap = { version = "4", features = ["derive", "env"] }
+mavlink = { version = "0.21", default-features = false, features = [
+    "std",
+    "tokio",
+    "transport-tcp",
+    "transport-udp",
+    "transport-direct-serial",
+    "dialect-ardupilotmega",
+] }
+num-traits = "0.2"
+rmcp = { version = "3.12", default-features = false, features = ["server", "transport-io"] }
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+roxmltree = "0.20"
+serde_json = "1"
+serialport = { version = "4", default-features = false }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ureq = "3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+# stdout carries the MCP protocol; a stray print would corrupt it.
+print_stdout = "deny"
+dbg_macro = "deny"

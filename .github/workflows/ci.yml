@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # rustup installs the toolchain pinned in rust-toolchain.toml.
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo fmt --all --check
+
+  clippy:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install serial-port build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev pkg-config
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install serial-port build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev pkg-config
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo test --workspace --all-features
+
+  sitl:
+    name: ArduCopter SITL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install serial-port build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev pkg-config
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Find the ArduPilot revision to test against
+        id: ardupilot
+        run: |
+          revision=$(git ls-remote https://github.com/ArduPilot/ardupilot.git refs/heads/master | cut -f1)
+          test -n "$revision"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      # The simulator only needs rebuilding when ArduPilot master has moved. ArduPilot is
+      # kept outside target/, which the Rust cache above saves and restores without .git.
+      - name: Restore a simulator built from that revision
+        id: simulator
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/ardupilot/build/sitl/bin/arducopter
+            ~/ardupilot/Tools/autotest/default_params/copter.parm
+          key: arducopter-sitl-home-${{ runner.os }}-${{ steps.ardupilot.outputs.revision }}
+      - name: Clone ArduPilot master
+        if: steps.simulator.outputs.cache-hit != 'true'
+        run: tests/clone_ardupilot.sh "$HOME/ardupilot"
+      - name: Install ArduPilot SITL prerequisites
+        if: steps.simulator.outputs.cache-hit != 'true'
+        run: tests/install_ardupilot_prereqs.sh "$HOME/ardupilot"
+      - name: Build ArduCopter SITL
+        if: steps.simulator.outputs.cache-hit != 'true'
+        run: tests/build_ardupilot_sitl.sh "$HOME/ardupilot"
+      - name: Test against ArduCopter SITL
+        run: tests/run_sitl_tests.sh "$HOME/ardupilot"
+      - name: Upload simulator logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sitl-logs
+          path: target/tmp/sitl/**/*.log
+          if-no-files-found: ignore
+
+  check:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo check --workspace --all-targets
+
+  licences:
+    name: Licences
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          command: check licenses

@@ -1,0 +1,19 @@
+[package]
+name = "ap_mcp_mavlink"
+description = "MAVLink backend for the ArduPilot MCP server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ap_mcp_core = { workspace = true }
+async-trait = { workspace = true }
+mavlink = { workspace = true }
+num-traits = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+# Licences a dependency may carry. AP_MCP is GPL-3.0-or-later, so every entry must be
+# compatible with it. Do not add to this list without checking that.
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "MPL-2.0",
+    "GPL-3.0-or-later",
+    # The certificate authority list used for the HTTPS parameter-documentation download.
+    "CDLA-Permissive-2.0",
+]

@@ -1,0 +1,41 @@
+{
+  "manifest_version": "0.3",
+  "name": "ap_mcp",
+  "display_name": "ArduPilot",
+  "version": "0.1.0",
+  "description": "Read from, fly and configure ArduPilot vehicles over MAVLink.",
+  "author": {
+    "name": "ArduPilot Dev Team",
+    "url": "https://ardupilot.org"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rmackay9/AP_MCP"
+  },
+  "license": "GPL-3.0-or-later",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/ap_mcp",
+    "mcp_config": {
+      "command": "${__dirname}/server/ap_mcp",
+      "args": ["--connection", "${user_config.connection}"],
+      "platform_overrides": {
+        "win32": {
+          "command": "${__dirname}/server/ap_mcp.exe"
+        }
+      }
+    }
+  },
+  "user_config": {
+    "connection": {
+      "type": "string",
+      "title": "MAVLink connection",
+      "description": "Where the vehicle is. SITL: tcpout:127.0.0.1:5762. Mission Planner forwarding or sim_vehicle.py: udpin:0.0.0.0:14550. USB or telemetry radio: serial:COM5:115200 on Windows, serial:/dev/ttyACM0:115200 on Linux.",
+      "default": "udpin:0.0.0.0:14550",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": ["win32", "darwin", "linux"]
+  }
+}
